@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "Geofence Event Processing API",
+    "description": "Collection for testing the Geofence Event Processing Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["health"]
+        },
+        "description": "Check service health and get basic statistics"
+      }
+    },
+    {
+      "name": "Get All Zones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/zones",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["zones"]
+        },
+        "description": "Retrieve all defined geographic zones"
+      }
+    },
+    {
+      "name": "Submit Location - Outside Zone",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"taxi_001\",\n  \"latitude\": 40.6000,\n  \"longitude\": -74.0000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/location",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["location"]
+        },
+        "description": "Submit a location outside any zone"
+      }
+    },
+    {
+      "name": "Submit Location - Enter Downtown",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"taxi_001\",\n  \"latitude\": 40.7200,\n  \"longitude\": -74.0000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/location",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["location"]
+        },
+        "description": "Submit a location inside Downtown zone (should trigger entry event)"
+      }
+    },
+    {
+      "name": "Submit Location - Enter Airport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"taxi_001\",\n  \"latitude\": 40.6500,\n  \"longitude\": -73.7800\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/location",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["location"]
+        },
+        "description": "Submit a location inside Airport zone"
+      }
+    },
+    {
+      "name": "Get Vehicle Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/vehicle/taxi_001/status",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["vehicle", "taxi_001", "status"]
+        },
+        "description": "Query current status for vehicle taxi_001"
+      }
+    },
+    {
+      "name": "Get Vehicle History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/vehicle/taxi_001/history",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["vehicle", "taxi_001", "history"]
+        },
+        "description": "Get zone event history for vehicle taxi_001"
+      }
+    },
+    {
+      "name": "Get All Events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/events?limit=10&offset=0",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["events"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Get all events with pagination"
+      }
+    },
+    {
+      "name": "Get Events for Specific Vehicle",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/events?vehicle_id=taxi_001",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["events"],
+          "query": [
+            {
+              "key": "vehicle_id",
+              "value": "taxi_001"
+            }
+          ]
+        },
+        "description": "Get events filtered by vehicle ID"
+      }
+    },
+    {
+      "name": "Error Test - Invalid Coordinates",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"taxi_error\",\n  \"latitude\": 91.0,\n  \"longitude\": -74.0000\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/location",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["location"]
+        },
+        "description": "Test error handling with invalid latitude (>90)"
+      }
+    },
+    {
+      "name": "Error Test - Missing Fields",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicle_id\": \"taxi_error\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/location",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["location"]
+        },
+        "description": "Test error handling with missing required fields"
+      }
+    },
+    {
+      "name": "Error Test - Unknown Vehicle",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/vehicle/unknown_vehicle/status",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["vehicle", "unknown_vehicle", "status"]
+        },
+        "description": "Test querying status for non-existent vehicle"
+      }
+    }
+  ]
+}
